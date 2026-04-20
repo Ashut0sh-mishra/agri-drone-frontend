@@ -634,7 +634,12 @@ export default function LiveStream() {
     }
 
     ws.onerror = () => {
-      setError('WebSocket connection failed. Is the backend running?')
+      const isCloud = apiUrl.includes('.hf.space') || apiUrl.includes('huggingface')
+      setError(
+        isCloud
+          ? 'WebSocket not supported on HF Spaces free tier. Live streaming requires a local backend (localhost).'
+          : 'WebSocket connection failed. Is the backend running?'
+      )
       setConnecting(false)
       stopStream()
     }
