@@ -2,6 +2,8 @@
 
 Modern, professional React + Vite + Tailwind CSS frontend for the AgriDrone AI hotspot detection system.
 
+**Live Demo:** [agri-drone-frontend.vercel.app](https://agri-drone-frontend.vercel.app) | **Backend API:** [ashu010-agri-drone-api.hf.space](https://ashu010-agri-drone-api.hf.space)
+
 ## Features
 
 ✨ **Modern Design**
