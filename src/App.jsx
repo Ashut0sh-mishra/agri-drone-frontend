@@ -1,3 +1,27 @@
+/**
+ * App.jsx — AgriDrone frontend root component.
+ *
+ * This is a single-file SPA shell. It holds ALL global state and renders one
+ * of several "pages" based on `activePage`. Pages are inline render functions
+ * (not separate routes) so they can all share the same state hooks without
+ * prop drilling.
+ *
+ * FILE MAP (search for the banner text to jump to each section):
+ *   IMPORTS                    — component + service imports
+ *   GLOBAL STATE               — useState hooks (upload, multi, video, camera, stats...)
+ *   API BOOTSTRAP              — useEffect: discover backend port, health check
+ *   FILE HANDLERS              — handleFileSelect, handleMultiFileSelect, handleVideoSelect
+ *   DRAG-AND-DROP              — handlePageDrop + page-wide listeners
+ *   DETECTION HANDLERS         — handleSubmit, handleMultiDetection, handleVideoDetection
+ *   DOWNLOAD HELPERS           — downloadJSON, downloadCSV (export current result)
+ *   PAGE RENDERERS             — renderUpload, renderLive, renderFieldMap, renderReports,
+ *                                renderDataset, renderPage (the dispatcher)
+ *   ROOT JSX                   — <Navbar/> + <Sidebar/> + <main>{renderPage()}</main>
+ *
+ * Why one file? — Pages share ~25 pieces of state (selectedFile, result, scanHistory,
+ * apiHealthy, multiFiles, videoResults, etc.). Splitting into routed pages would
+ * require lifting all of it to a context, which is a larger refactor.
+ */
 import React, { useState, useEffect, useCallback } from 'react'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
@@ -23,6 +47,9 @@ import { runDetection, pollLlavaResult, checkHealth, findAPI, getApiUrl, runBatc
 import { convertToJpeg, SAMPLE_IMAGES } from './services/imageUtils'
 
 export default function App() {
+  // ════════════════════════════════════════════════════════════════════════
+  // GLOBAL STATE
+  // ════════════════════════════════════════════════════════════════════════
   /* ── Navigation ── */
   const [activePage, setActivePage] = useState('upload')
 
@@ -62,6 +89,9 @@ export default function App() {
   const [scanHistory, setScanHistory] = useState([])
   const [activeScanIndex, setActiveScanIndex] = useState(null)
 
+  // ════════════════════════════════════════════════════════════════════════
+  // API BOOTSTRAP — find backend port, verify /health on mount
+  // ════════════════════════════════════════════════════════════════════════
   useEffect(() => {
     const initAPI = async () => {
       await findAPI()
@@ -75,6 +105,9 @@ export default function App() {
     initAPI()
   }, [])
 
+  // ════════════════════════════════════════════════════════════════════════
+  // FILE HANDLERS — single image, batch images, video
+  // ════════════════════════════════════════════════════════════════════════
   /* ── File handling (with format conversion) ── */
   const handleFileSelect = async (file) => {
     setMultiMode(false)
@@ -163,6 +196,9 @@ export default function App() {
     }
   }
 
+  // ════════════════════════════════════════════════════════════════════════
+  // DRAG-AND-DROP — page-wide listeners (images/videos dropped anywhere)
+  // ════════════════════════════════════════════════════════════════════════
   /* ── Page-wide drag-and-drop ── */
   const handlePageDragOver = useCallback((e) => {
     e.preventDefault()
@@ -194,6 +230,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage])
 
+  // ════════════════════════════════════════════════════════════════════════
+  // DETECTION HANDLERS — single, batch, video (call backend /detect endpoints)
+  // ════════════════════════════════════════════════════════════════════════
   /* ── Run detection automatically after file select ── */
   const handleRunDetection = async () => {
     if (!selectedFile) return
@@ -364,6 +403,9 @@ export default function App() {
     return Math.max(0, Math.round(100 - dets.reduce((s, d) => s + d.confidence * 30, 0)))
   }
 
+  // ════════════════════════════════════════════════════════════════════════
+  // DOWNLOAD HELPERS — export current result as JSON or CSV
+  // ════════════════════════════════════════════════════════════════════════
   /* ── Export helpers ── */
   const downloadJSON = () => {
     if (!result) return
@@ -785,6 +827,9 @@ export default function App() {
     </div>
   )
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PAGE DISPATCHER — maps activePage string to its renderer component
+  // ═══════════════════════════════════════════════════════════════════════════
   const renderPage = () => {
     switch (activePage) {
       case 'upload':       return renderUpload()
@@ -803,7 +848,8 @@ export default function App() {
   }
 
   /* ════════════════════════════════════════════
-     LAYOUT
+     ROOT JSX LAYOUT — Navbar + Sidebar + <main>{renderPage()}</main>
+     Drop listeners on the outer div enable page-wide drag-and-drop upload.
      ════════════════════════════════════════════ */
   return (
     <div
